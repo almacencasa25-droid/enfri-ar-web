@@ -1,0 +1,14 @@
+import {requireAdminUser} from "@/lib/auth/admin";
+import {createSupabaseServerClient} from "@/lib/supabase/server";
+import {PDFDocument,StandardFonts,rgb} from "pdf-lib";
+export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){
+ await requireAdminUser();const {id}=await params;const db=await createSupabaseServerClient();const {data:c}=await db.from("conformidades_digitales").select("*").eq("id",id).single();if(!c)return new Response("No encontrado",{status:404});
+ const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica);let p=pdf.addPage([595,842]),y=790;
+ const line=(s:string)=>{if(y<55){p=pdf.addPage([595,842]);y=790;}p.drawText(s,{x:45,y,size:11,font,color:rgb(.08,.15,.24)});y-=17;};
+ const block=(s:string)=>{for(const raw of s.replace(/[^\x20-\x7e\xa0-\xff\n]/g," ").split("\n")){let row="";for(const word of raw.split(" ")){for(const ch of (row?" "+word:word)){if(font.widthOfTextAtSize(row+ch,11)>500){line(row);row="";}row+=ch;}}line(row);}};
+ block("ENFRI.AR - Conformidad de servicio CD-"+c.numero);block(new Date(c.creado_at).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires"}));block("Cliente: "+c.cliente);
+ for(const e of c.equipos)block("Inventario: "+e.inventario+" | "+e.detalle+" | "+e.direccion);
+ block("Trabajos realizados: "+c.trabajos);block("Certificación y observaciones: "+c.certificacion);block("Declaro haber recibido los trabajos detallados y manifiesto mi conformidad con el servicio realizado.");block("Firmante: "+c.firmante+" | DNI "+c.dni+" | "+c.cargo);
+ if(y<200){p=pdf.addPage([595,842]);y=790;}const img=await pdf.embedPng(c.firma);p.drawImage(img,{x:45,y:y-110,width:300,height:110});y-=130;block("Identificador: "+c.id);
+ return new Response(new Uint8Array(await pdf.save()),{headers:{"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="CD-'+c.numero+'.pdf"',"Cache-Control":"private, no-store"}});
+}
