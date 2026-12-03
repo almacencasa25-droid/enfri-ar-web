@@ -1,0 +1,7 @@
+import {requireAdminUser} from "@/lib/auth/admin";
+import {createSupabaseServerClient} from "@/lib/supabase/server";
+import {notFound} from "next/navigation";
+export default async function Page({params}:{params:Promise<{id:string}>}){
+ await requireAdminUser();const {id}=await params;const db=await createSupabaseServerClient();const {data:c}=await db.from("conformidades_digitales").select("*").eq("id",id).single();if(!c)notFound();
+ return <main style={{maxWidth:760,margin:"auto",padding:24,background:"white",color:"#152638"}}><img src="/logo-enfri-ar.png" width="160" alt="ENFRI.AR"/><h1>Conformidad de servicio CD-{c.numero}</h1><p>{new Date(c.creado_at).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires"})}</p><h2>{c.cliente}</h2>{(c.equipos as {inventario:string;detalle:string;direccion:string}[]).map((e,i)=><p key={i}>Inventario: {e.inventario} — {e.detalle} — {e.direccion}</p>)}<h2>Trabajos realizados</h2><p style={{whiteSpace:"pre-wrap"}}>{c.trabajos}</p><h2>Certificación y observaciones</h2><p style={{whiteSpace:"pre-wrap"}}>{c.certificacion}</p><p>Declaro haber recibido los trabajos detallados y manifiesto mi conformidad con el servicio realizado.</p><p>{c.firmante} · DNI {c.dni} · {c.cargo}</p><img src={c.firma} alt="Firma manuscrita" style={{width:"100%",maxWidth:400}}/><p>Identificador: {c.id}</p><a href={"/admin/conformidades-digitales/"+id+"/pdf"}>Descargar PDF</a><p><a href="/admin/conformidades-digitales">Volver</a></p></main>
+}
