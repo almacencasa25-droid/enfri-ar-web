@@ -1,3 +1,4 @@
+import CompartirApp from "./CompartirApp";
 import Link from "next/link";
 import {habilitarConformidades} from "./actions";
 
@@ -159,6 +160,7 @@ export default async function EquipoTecnicoPage() {
             credencial.
           </p>
         </header>
+        <CompartirApp />
 
         <section
           style={{
