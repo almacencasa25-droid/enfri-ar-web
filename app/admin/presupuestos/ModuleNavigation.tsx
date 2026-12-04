@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const menuItems = [
+  {label:"Conformidades digitales",href:"/admin/conformidades-digitales"},
   {
     label: "Inicio",
     href: "/admin/presupuestos",
