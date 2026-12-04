@@ -6,7 +6,7 @@ export async function certificadoPDF(c:Cert){
  const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
  const navy=rgb(.07,.20,.34),blue=rgb(.05,.40,.65),gray=rgb(.30,.36,.42),light=rgb(.92,.95,.97),white=rgb(1,1,1);
  const clean=(s:unknown)=>String(s??"").replace(/[^\x20-\x7e\xa0-\xff\n]/g," ");
- let logo;try{logo=await pdf.embedPng(await readFile(path.join(process.cwd(),"public","logo-enfri-ar.png")));}catch{}
+ let logo: Awaited<ReturnType<typeof pdf.embedPng>> | undefined;try{logo=await pdf.embedPng(await readFile(path.join(process.cwd(),"public","logo-enfri-ar.png")));}catch{}
  let p=pdf.addPage([595,842]),y=0;
  const txt=(s:unknown,x:number,yy:number,size=10,b=false,color=navy)=>p.drawText(clean(s),{x,y:yy,size,font:b?bold:font,color});
  const wrap=(s:unknown,w:number,size=10,b=false)=>{const rows:string[]=[];const f=b?bold:font;for(const raw of clean(s).split("\n")){let row="";for(let word of raw.split(/\s+/)){if(!word)continue;if(row&&f.widthOfTextAtSize(row+" "+word,size)>w){rows.push(row);row="";}while(f.widthOfTextAtSize(word,size)>w){let i=1;while(i<word.length&&f.widthOfTextAtSize(word.slice(0,i+1),size)<=w)i++;rows.push(word.slice(0,i));word=word.slice(i);}row+=(row?" ":"")+word;}rows.push(row);}return rows;};
