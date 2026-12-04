@@ -77,7 +77,7 @@ export default async function HomePage() {
             <a href="/api/tarifario" download style={{ display: "inline-block", padding: "15px 24px", borderRadius: 12, background: "#087eaf", color: "white", fontWeight: 800, textDecoration: "none" }}>↓ DESCARGAR TARIFARIO PDF</a>
           </div>
         </section>
-        <RenacliSection />
+        <section style={{padding:"36px 20px",background:"#eaf2f8",textAlign:"center"}}><h2>Verificación de certificados ENFRI.AR</h2><p>Comprobá la emisión de una conformidad de servicio mediante su código individual.</p><a href="/verificar" style={{display:"inline-block",background:"#155b91",color:"white",padding:"12px 22px",borderRadius:10}}>Verificar certificado</a></section><RenacliSection />
       </main>
 
       <SiteFooter />
