@@ -556,3 +556,5 @@ export async function eliminarTecnicoDefinitivamenteAction(
     ok: true,
   };
 }
+
+export async function habilitarConformidades(f:FormData){await requireAdminUser();const db=await createSupabaseServerClient();const {error}=await db.from("tecnicos").update({conformidades_habilitadas:f.get("habilitado")==="on"}).eq("id",String(f.get("id")));if(error)throw new Error("No se pudo guardar el permiso");revalidatePath("/admin/presupuestos/equipo-tecnico");}
