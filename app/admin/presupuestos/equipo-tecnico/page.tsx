@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {habilitarConformidades} from "./actions";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -55,7 +56,7 @@ export default async function EquipoTecnicoPage() {
         especialidad,
         observaciones,
         foto_storage_path,
-        estado
+        estado, conformidades_habilitadas
       `)
       .order("apellido", {
         ascending: true,
@@ -473,9 +474,7 @@ export default async function EquipoTecnicoPage() {
                           marginTop: "14px",
                         }}
                       >
-                        <TecnicoEditor
-                          tecnico={tecnico}
-                        />
+                        <form action={habilitarConformidades} style={{padding:12,background:"#fff",borderRadius:10}}><input type="hidden" name="id" value={tecnico.id}/><label><input type="checkbox" name="habilitado" defaultChecked={tecnico.conformidades_habilitadas}/> Habilitar conformidades digitales</label> <button type="submit">Guardar permiso</button></form><TecnicoEditor tecnico={tecnico}/>
 
                         <CredencialTecnico
                           tecnico={tecnico}
