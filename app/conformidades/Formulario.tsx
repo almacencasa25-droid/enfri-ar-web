@@ -1,5 +1,7 @@
 "use client";
 import {useRef,useState} from "react";
+import EquipoCampos from "@/app/conformidades/EquipoCampos";
+import {consultarEquipo} from "./actions";
 import {guardarMovil as guardar} from "./actions";
 type C={id:string;nombre:string|null;apellido:string|null;razon_social:string|null;direccion:string|null};
 type T={id:string;nombre_corto:string;detalle:string|null};
@@ -24,7 +26,7 @@ export default function Formulario({clientes,trabajos,historial,lugares,tecnicos
  {id&&<p style={{color:"#167345"}}>Cliente seleccionado: {nombre(clientes.find(c=>c.id===id)!)}</p>}
  {id&&<><label>Lugar de trabajo<select style={field} name="lugar_id" value={lugar} onChange={e=>SL(e.target.value)}><option value="">Agregar nuevo lugar</option>{lugares.filter(l=>l.cliente_id===id).map(l=><option key={l.id} value={l.id}>{l.nombre} — {l.direccion}</option>)}</select></label>
  {!lugar&&<><label>Nombre del establecimiento<input style={field} name="lugar_nombre" required/></label><label>Dirección (opcional)<input style={field} name="lugar_direccion"/></label></>}
- </>}<h2 style={{fontSize:17,color:"#155b91",margin:"12px 0 0"}}>02 · Equipo y trabajos</h2><label>Inventario N°<input style={field} name="inventario" required/></label><label>Equipo: marca, modelo, capacidad y ubicación<textarea style={field} name="equipo" required/></label>
+ </>}<h2 style={{fontSize:17,color:"#155b91",margin:"12px 0 0"}}>02 · Equipo y trabajos</h2><EquipoCampos key={id} cliente={id} consultar={consultarEquipo}/>
  <label>Agregar trabajo del listado<select style={field} value="" onChange={e=>{const t=trabajos.find(x=>x.id===e.target.value);if(t)D(v=>[v,t.nombre_corto,t.detalle].filter(Boolean).join("\n"))}}><option value="">Seleccionar trabajo</option>{trabajos.map(t=><option key={t.id} value={t.id}>{t.nombre_corto}</option>)}</select></label>
  <label>Trabajos realizados<textarea style={field} name="trabajos" required value={detalle} onChange={e=>D(e.target.value)}/></label>
  <label>Certificación, pruebas, estado y observaciones<textarea style={field} name="certificacion" required/></label>
