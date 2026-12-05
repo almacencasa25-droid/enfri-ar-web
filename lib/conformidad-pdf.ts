@@ -2,7 +2,7 @@ import {qrMatrix,verificationUrl} from "./conformidad-qr";
 import {PDFDocument,StandardFonts,rgb} from "pdf-lib";
 import {readFile} from "node:fs/promises";
 import path from "node:path";
-type Cert={numero:number;id:string;creado_at:string;cliente:string;lugar_nombre?:string;lugar_direccion?:string;equipos:{inventario:string;detalle:string;direccion?:string}[];trabajos:string;certificacion:string;tecnico_nombre?:string;tecnico_dni?:string;tecnico_matricula?:string;firma_tecnico?:string;firmante:string;dni:string;cargo:string;firma:string};
+type Cert={numero:number;id:string;creado_at:string;cliente:string;lugar_nombre?:string;lugar_direccion?:string;equipos:{inventario:string;detalle:string;direccion?:string;marca?:string;modelo?:string;capacidad?:string;refrigerante?:string;serie?:string;reemplazo?:boolean;motivo?:string}[];trabajos:string;certificacion:string;tecnico_nombre?:string;tecnico_dni?:string;tecnico_matricula?:string;firma_tecnico?:string;firmante:string;dni:string;cargo:string;firma:string};
 export async function certificadoPDF(c:Cert){
  const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
  const navy=rgb(.07,.20,.34),blue=rgb(.05,.40,.65),gray=rgb(.30,.36,.42),light=rgb(.92,.95,.97),white=rgb(1,1,1);
@@ -19,7 +19,7 @@ export async function certificadoPDF(c:Cert){
  const block=(s:unknown)=>{for(const r of wrap(s,503,10)){ensure(13);txt(r,46,y,10);y-=13;}y-=5;};
  block("ENFRI.AR deja constancia de la intervención técnica sobre los equipos individualizados en este certificado, según los trabajos y verificaciones consignados a continuación.");
  section("01  CLIENTE Y LUGAR DE TRABAJO");block("Cliente: "+c.cliente+"\nEstablecimiento: "+(c.lugar_nombre||"-")+(c.lugar_direccion?" | "+c.lugar_direccion:""));
- section("02  IDENTIFICACIÓN DEL EQUIPO");for(const e of c.equipos)block("Inventario N° "+e.inventario+" | "+e.detalle+(e.direccion?" | "+e.direccion:""));
+ section("02  IDENTIFICACIÓN DEL EQUIPO");for(const e of c.equipos)block("Inventario N° "+e.inventario+" | "+e.detalle+([e.marca,e.modelo,e.capacidad,e.refrigerante,e.serie].filter(Boolean).length?" | "+[e.marca,e.modelo,e.capacidad,e.refrigerante,e.serie].filter(Boolean).join(" | "):"")+(e.reemplazo?" | Reemplazo: "+(e.motivo||""):"")+(e.direccion?" | "+e.direccion:""));
  section("03  TRABAJOS REALIZADOS");block(c.trabajos);
  section("04  CERTIFICACIÓN Y OBSERVACIONES");block(c.certificacion);
  section("05  DECLARACIONES Y CONFORMIDAD");block("Responsabilidad técnica: el técnico interviniente certifica haber ejecutado los trabajos detallados y declara las condiciones de funcionamiento consignadas al finalizar la intervención.");block("Recepción del servicio: el responsable receptor deja constancia de su conformidad con los trabajos detallados, sin perjuicio de los derechos y garantías que legalmente correspondan.");block("Alcance: esta constancia documenta exclusivamente las tareas y resultados registrados. No sustituye el presupuesto, la orden de trabajo ni las condiciones de garantía aplicables. Las observaciones y trabajos pendientes deben quedar consignados expresamente.");block("Reclamos: las deficiencias atribuibles al servicio se atenderán conforme a las condiciones convenidas y a la normativa aplicable, sin limitar los derechos del cliente. Canal de contacto: www.enfriar.com.ar.");block("Respaldo documental: escanee el QR o ingrese el código de verificación en www.enfriar.com.ar/verificar para comprobar la emisión.");
