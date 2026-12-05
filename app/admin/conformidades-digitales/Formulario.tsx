@@ -9,19 +9,19 @@ type L={id:string;cliente_id:string;nombre:string;direccion:string};
 type Tec={id:string;nombre:string|null;apellido:string|null;numero_matricula:string|null};
 type H={id:string;numero:number;cliente:string;creado_at:string};
 export default function Formulario({clientes,trabajos,historial,lugares,tecnicos}:{clientes:C[];trabajos:T[];historial:H[];lugares:L[];tecnicos:Tec[]}){
- const [q,Q]=useState(""),[id,I]=useState(""),[detalle,D]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[signed,S]=useState(false),[saved,V]=useState("");
+ const [lista,Lista]=useState(false);const [q,Q]=useState(""),[id,I]=useState(""),[detalle,D]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[signed,S]=useState(false),[saved,V]=useState("");
  const [lugar,SL]=useState(""),[firmaTec,ST]=useState(false);const ct=useRef<HTMLCanvasElement>(null),dt=useRef(false);
  const canvas=useRef<HTMLCanvasElement>(null),drawing=useRef(false);
  const nombre=(c:C)=>c.razon_social||[c.nombre,c.apellido].filter(Boolean).join(" ");
- const normal=(v:string)=>v.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim();
- const coincidencias=clientes.filter(c=>normal([nombre(c),c.nombre,c.apellido,c.razon_social,c.direccion].filter(Boolean).join(" ")).includes(normal(q))).slice(0,30);
+ const normal=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ const coincidencias=clientes.filter(c=>normal([nombre(c),c.nombre,c.apellido,c.razon_social,c.direccion].filter(Boolean).join(" ")).includes(normal(q))).sort((a,b)=>nombre(a).localeCompare(nombre(b),"es",{sensitivity:"base"}));
  const field={width:"100%",padding:12,background:"#eef2f5",color:"#152638",border:"1px solid #aab5c0",borderRadius:8,fontSize:16};
  const btn={padding:12,background:"#155b91",color:"white",border:0,borderRadius:8,fontSize:16};
  return <main style={{maxWidth:650,margin:"auto",padding:16,color:"#152638",background:"white"}}>
  <img src="/logo-enfri-ar.png" alt="ENFRI.AR" width="150"/><h1>Conformidades digitales</h1><p>Para instalar: menú de Chrome → Agregar a pantalla principal.</p>
  <form style={{display:"grid",gap:12}} onSubmit={async e=>{e.preventDefault();if(!signed||!firmaTec||!id||busy||saved)return;const f=new FormData(e.currentTarget);f.set("cliente",id);f.set("firma",canvas.current!.toDataURL());f.set("firma_tecnico",ct.current!.toDataURL());B(true);try{const r=await guardar(f);if(r.error)M(r.error);else{V(r.id!);M("Guardada: ID-"+(Number(r.numero)+99));window.location.assign("/admin/conformidades-digitales/"+r.id);}}catch{M("Error de conexión. Verificá el historial antes de reintentar.");}finally{B(false)}}}>
- <label>Buscar cliente<input style={field} placeholder="Nombre, razón social o dirección" value={q} onChange={e=>{Q(e.target.value);I("");SL("")}}/></label>
- {!id&&<div style={{maxHeight:240,overflowY:"auto",display:"grid",gap:5}}>{coincidencias.length?coincidencias.map(c=><button key={c.id} type="button" style={{...btn,background:"#e5edf4",color:"#15334b",textAlign:"left"}} onClick={()=>{I(c.id);Q(nombre(c));SL("")}}>{nombre(c)}{c.direccion?" — "+c.direccion:""}</button>):<p>No se encontraron clientes.</p>}</div>}
+ <label>Buscar cliente</label><div style={{display:"flex",gap:6}}><input aria-label="Buscar cliente" style={{...field,flex:1,minWidth:0}} placeholder="Nombre, razón social o dirección" value={q} onChange={e=>{Q(e.target.value);I("");SL("");Lista(!!e.target.value.trim())}}/><button type="button" aria-label={lista?"Cerrar lista de clientes":"Desplegar clientes"} aria-expanded={lista} style={{...btn,minWidth:44}} onClick={()=>{if(id){I("");Q("");SL("");Lista(true)}else Lista(!lista)}}>{lista?"▲":"▼"}</button></div>
+ {!id&&lista&&<div style={{maxHeight:240,overflowY:"auto",display:"grid",gap:5}}>{coincidencias.length?coincidencias.map(c=><button key={c.id} type="button" style={{...btn,background:"#e5edf4",color:"#15334b",textAlign:"left"}} onClick={()=>{I(c.id);Q(nombre(c));SL("");Lista(false)}}>{nombre(c)}{c.direccion?" — "+c.direccion:""}</button>):<p>No se encontraron clientes.</p>}</div>}
  {id&&<p style={{color:"#167345"}}>Cliente seleccionado: {nombre(clientes.find(c=>c.id===id)!)}</p>}
  <label>Lugar de trabajo<select style={field} name="lugar_id" value={lugar} onChange={e=>SL(e.target.value)}><option value="">Agregar nuevo lugar</option>{lugares.filter(l=>l.cliente_id===id).map(l=><option key={l.id} value={l.id}>{l.nombre} — {l.direccion}</option>)}</select></label>
  {!lugar&&<><label>Nombre del establecimiento<input style={field} name="lugar_nombre" required/></label><label>Dirección (opcional)<input style={field} name="lugar_direccion"/></label></>}
