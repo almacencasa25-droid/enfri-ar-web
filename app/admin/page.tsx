@@ -539,6 +539,24 @@ function fechaDominio(valor: unknown): string | null {
 function mostrarFechaDominio(fecha: string | null) {
   return fecha ? fecha.split("-").reverse().join("/") : "Sin confirmar"
 }
+async function consultarRenovacionDominio(): Promise<{fecha:string|null}> {
+  "use server"
+  await requireAdminUser()
+  const dominio = "enfriar.com.ar"
+  try {
+    const respuesta = await fetch("https://rdap.nic.ar/domain/" + dominio,{
+      headers:{Accept:"application/rdap+json, application/json","Cache-Control":"no-cache"},
+      cache:"no-store",
+      signal:AbortSignal.timeout(8000)
+    })
+    if(!respuesta.ok)return {fecha:null}
+    const datos=await respuesta.json()
+    if(typeof datos.ldhName!=="string"||datos.ldhName.toLowerCase().replace(/\.$/,"")!==dominio||!Array.isArray(datos.events))return {fecha:null}
+    const eventos=datos.events as EventoDominio[]
+    return {fecha:fechaDominio(eventos.find(e=>e.eventAction==="expiration")?.eventDate)}
+  } catch {return {fecha:null}}
+}
+
 async function AvisoDominio() {
   const dominio = "enfriar.com.ar"
   const referenciaAnterior: string | null = null
@@ -547,7 +565,7 @@ async function AvisoDominio() {
   try {
     const respuesta = await fetch("https://rdap.nic.ar/domain/" + dominio, {
       headers: { Accept: "application/rdap+json, application/json" },
-      next: { revalidate: 3600 },
+      cache: "no-store",
       signal: AbortSignal.timeout(4000),
     })
     if (respuesta.ok) {
@@ -580,8 +598,8 @@ async function AvisoDominio() {
         </div>
         <a href="https://tramitesadistancia.gob.ar/" target="_blank" rel="noopener noreferrer" style={{display:"inline-block",padding:"10px 14px",borderRadius:8,background:color,color:"#fff",fontWeight:700,textDecoration:"none"}}>Consultar / renovar en TAD</a>
       </div>
-      <p style={{margin:"8px 0 0",fontSize:12}}>{oficial ? "Consulta automática a RDAP de NIC Argentina al ingresar al panel (caché de hasta una hora). Confirmá el estado del trámite en TAD." : "No se pudo obtener la fecha oficial de vencimiento. Verificala en TAD; no se presupone que el dominio esté vigente."} Renovación habilitada desde 30 días antes del vencimiento. El aviso no realiza pagos automáticos.</p>
-      <AlertaVencimientoDominio dominio={dominio} fecha={mostrarFechaDominio(fecha)} dias={dias} oficial={oficial}/>
+      <p style={{margin:"8px 0 0",fontSize:12}}>{oficial ? "Consulta automática a RDAP de NIC Argentina al ingresar al panel. Confirmá el estado del trámite en TAD." : "No se pudo obtener la fecha oficial de vencimiento. Verificala en TAD; no se presupone que el dominio esté vigente."} Renovación habilitada desde 30 días antes del vencimiento. El aviso no realiza pagos automáticos.</p>
+      <AlertaVencimientoDominio dominio={dominio} fecha={mostrarFechaDominio(fecha)} dias={dias} oficial={oficial} consultarAction={consultarRenovacionDominio}/>
     </section>
   )
 }
