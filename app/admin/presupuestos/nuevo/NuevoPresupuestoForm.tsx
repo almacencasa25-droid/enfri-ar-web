@@ -527,6 +527,31 @@ export default function NuevoPresupuestoForm() {
     setTrabajosEncontrados([]);
   }
 
+  function agregarTrabajoManual() {
+    if (!equipoActivo) return;
+
+    setItems((actuales) => [
+      ...actuales,
+      {
+        key: nuevaKey(),
+        equipoKey: equipoActivo.key,
+        equipoKeys: [equipoActivo.key],
+        trabajo_id: null,
+        nombre_corto: "Otro",
+        detalle: "",
+        tipo: "otro",
+        cantidad: 1,
+        precio_unitario: "",
+      },
+    ]);
+
+    ++trabajoBusquedaActual.current;
+    setBuscandoTrabajos(false);
+    setTrabajoSeleccionado(null);
+    setTrabajoBusqueda("");
+    setTrabajosEncontrados([]);
+  }
+
   function agregarEquipo() {
     const nuevo =
       equipoVacio(nuevaKey());
@@ -665,6 +690,15 @@ export default function NuevoPresupuestoForm() {
   function guardarPresupuesto() {
     setMensaje("");
     setError("");
+
+    if (items.some((item) =>
+      item.trabajo_id === null &&
+      (String(item.precio_unitario).trim() === "" ||
+        !item.nombre_corto.trim() || !item.detalle.trim())
+    )) {
+      setError("Completá la descripción y el precio del trabajo Otro.");
+      return;
+    }
 
     if (equipos.length > 1) {
       const equiposSinTrabajo =
@@ -1547,6 +1581,14 @@ export default function NuevoPresupuestoForm() {
               </div>
             ) : null}
 
+            <button
+              type="button"
+              onClick={agregarTrabajoManual}
+              style={buttonStyle}
+            >
+              + Otro (trabajo manual)
+            </button>
+
             <div>
               <strong>
                 Trabajos del equipo
@@ -1603,11 +1645,23 @@ export default function NuevoPresupuestoForm() {
                               "flex-start",
                           }}
                         >
-                          <strong>
-                            {
-                              item.nombre_corto
-                            }
-                          </strong>
+                          {item.trabajo_id === null ? (
+                            <label style={{ ...labelStyle, flex: 1 }}>
+                              Nombre del trabajo
+                              <input
+                                value={item.nombre_corto}
+                                onChange={(event) =>
+                                  modificarItem(item.key, {
+                                    nombre_corto: event.target.value,
+                                  })
+                                }
+                                placeholder="Otro"
+                                style={inputStyle}
+                              />
+                            </label>
+                          ) : (
+                            <strong>{item.nombre_corto}</strong>
+                          )}
 
                           <button
                             type="button"
@@ -1634,7 +1688,10 @@ export default function NuevoPresupuestoForm() {
     </label>
   ))}
 </div>
-<textarea rows={2} value={item.detalle}
+<textarea
+                          aria-label="Descripción del trabajo"
+                          placeholder={item.trabajo_id === null ? "Escribí el trabajo a presupuestar..." : undefined}
+                          rows={2} value={item.detalle}
                           onChange={(event) =>
                             modificarItem(
                               item.key,
