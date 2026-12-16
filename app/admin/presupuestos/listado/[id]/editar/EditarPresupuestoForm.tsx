@@ -663,13 +663,17 @@ export default function EditarPresupuestoForm({
         key: nuevaKey(),
         ...datosEquipoSeleccionado(),
         trabajo_id: null,
-        nombre_corto: "",
+        nombre_corto: "Otro",
         detalle: "",
-        tipo: "mano_obra",
+        tipo: "otro",
         cantidad: 1,
         precio_unitario: 0,
       },
     ]);
+    ++trabajoBusquedaActual.current;
+    setBuscandoTrabajos(false);
+    setTrabajoBusqueda("");
+    setTrabajosEncontrados([]);
   }
 
   function agregarEquipo() {
@@ -1114,7 +1118,7 @@ export default function EditarPresupuestoForm({
             }
             style={buttonStyle}
           >
-            + Trabajo manual
+            + Otro (trabajo manual)
           </button>
         </div>
 
